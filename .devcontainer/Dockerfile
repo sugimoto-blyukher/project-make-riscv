@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/vscode/devcontainers/base:ubuntu-22.04
 
+ARG BUILD_JOBS=4
+
 # Install dependencies
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
@@ -35,13 +37,13 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 RUN git clone https://github.com/riscv/riscv-gnu-toolchain toolchain-rv32i \
     && cd toolchain-rv32i \
     && ./configure --prefix=/usr/local/riscv32 --with-arch=rv32gc \
-    && make -j$(nproc)
+    && make -j$(BUILD_JOBS)
 
 # riscv-gnu-toolchain (RV64I)
 RUN git clone https://github.com/riscv/riscv-gnu-toolchain toolchain-rv64i \
     && cd toolchain-rv64i \
     && ./configure --prefix=/usr/local/riscv64 --with-arch=rv64gc \
-    && make -j$(nproc)
+    && make -j$(BUILD_JOBS)
 
 # build riscv-pk for RV32I
 RUN export PATH="/usr/local/riscv32/bin:$PATH" \
@@ -49,7 +51,7 @@ RUN export PATH="/usr/local/riscv32/bin:$PATH" \
     && cd riscv-pk-rv32 \
     && mkdir build && cd build \
     && ../configure --prefix=/usr/local/riscv32 --host=riscv32-unknown-elf \
-    && make -j$(nproc) \
+    && make -j$(BUILD_JOBS) \
     && make install
 
 # build riscv-pk for RV64I
@@ -58,7 +60,7 @@ RUN export PATH="/usr/local/riscv64/bin:$PATH" \
     && cd riscv-pk-rv64 \
     && mkdir build && cd build \
     && ../configure --prefix=/usr/local/riscv64 --host=riscv64-unknown-elf \
-    && make -j$(nproc) \
+    && make -j$(BUILD_JOBS) \
     && make install
 
 # build riscv-isa-sim for RV32I
@@ -67,7 +69,7 @@ RUN export PATH="/usr/local/riscv32/bin:$PATH" \
     && cd riscv-isa-sim-rv32 \
     && mkdir build && cd build \
     && ../configure --prefix=/usr/local/riscv32 --with-target=riscv32-unknown-elf \
-    && make -j $(nproc) \
+    && make -j $(BUILD_JOBS) \
     && make install
 
 # build riscv-isa-sim for RV64I
@@ -76,7 +78,7 @@ RUN export PATH="/usr/local/riscv64/bin:$PATH" \
     && cd riscv-isa-sim-rv64 \
     && mkdir build && cd build \
     && ../configure --prefix=/usr/local/riscv64 --with-target=riscv64-unknown-elf \
-    && make -j $(nproc) \
+    && make -j $(BUILD_JOBS) \
     && make install
 
 # create setenv32 file
